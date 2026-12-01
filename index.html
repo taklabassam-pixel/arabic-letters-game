@@ -28,11 +28,55 @@
   </style>
 </head>
 <body>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const skipParam = params.get('skipWelcome');
+      window.__SKIP_OWL_WELCOME__ =
+        skipParam === '1' ||
+        skipParam === 'true' ||
+        window.location.hash.includes('skipWelcome=1') ||
+        window.location.hash.includes('skipWelcome=true');
+
+      if (window.__SKIP_OWL_WELCOME__) {
+        try {
+          localStorage.setItem('welcomeChildData', JSON.stringify({
+            gender: null,
+            letter: '',
+            name: '',
+            completedWelcome: true
+          }));
+        } catch (_) {}
+
+        const style = document.createElement('style');
+        style.id = 'skip-welcome-style';
+        style.textContent = '#owl-welcome-screen { display: none !important; }';
+        document.head.appendChild(style);
+      }
+    })();
+  </script>
 
   <!-- استدعاء واجهة الترحيب من ملف welcome.html -->
   <section id="owl-welcome-screen" aria-label="الواجهة الترحيبية">
-    <iframe id="owl-welcome-frame" src="welcome.html" title="واجهة الترحيب"></iframe>
+    <iframe id="owl-welcome-frame" title="واجهة الترحيب"></iframe>
   </section>
+
+  <script>
+    (function () {
+      const frame = document.getElementById('owl-welcome-frame');
+      if (window.__SKIP_OWL_WELCOME__) {
+        if (frame) {
+          frame.removeAttribute('src');
+        }
+        document.querySelectorAll('audio[preload="none"]').forEach((audioEl) => {
+          audioEl.preload = 'auto';
+          audioEl.load();
+        });
+      } else if (frame) {
+        frame.src = 'welcome.html';
+      }
+    })();
+  </script>
 
   <div class="game-container">
     <header class="game-header">
