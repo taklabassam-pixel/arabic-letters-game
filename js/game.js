@@ -486,6 +486,77 @@ function loadQuestion() {
   }
 }
 
+const THINK_PAUSE_SECONDS = 8; // مدة العداد (1 إلى 10 ثوانٍ) - قابلة للتعديل لاحقاً
+let thinkTimerInterval = null;
+
+let isThinkBreakActive = false;
+
+function handleTwoWrongAttemptsPause(feedbackEl, cardsList) {
+  wrongAttempts = 0;
+  isThinkBreakActive = true;
+
+  if (feedbackEl) {
+    feedbackEl.textContent = 'لنفكر معاً قليلاً قبل السؤال الجديد 🤔';
+    feedbackEl.className = 'feedback-banner';
+  }
+
+  if (typeof transitionToNextQuestion === 'function') {
+    transitionToNextQuestion();
+  }
+
+  cardsList.forEach(card => {
+    card.style.pointerEvents = 'none';
+    card.classList.remove('wrong-selection');
+  });
+
+  showThinkBreakOverlay(THINK_PAUSE_SECONDS, () => {
+    isThinkBreakActive = false;
+    const updatedCards = document.querySelectorAll('.option-card');
+    updatedCards.forEach(card => {
+      card.style.pointerEvents = 'auto';
+      card.classList.remove('wrong-selection');
+    });
+    if (feedbackEl) {
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'feedback-banner';
+    }
+  });
+}
+
+function showThinkBreakOverlay(durationSeconds, onComplete) {
+  let overlay = document.getElementById('think-break-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'think-break-overlay';
+    overlay.style.cssText =
+      'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.92);';
+    // 2- صورة الطفل المفكر + 3- عداد ثوانٍ من 1 إلى مدة الضبط بجانبها
+    overlay.innerHTML = `
+      <div style="display:flex;align-items:center;gap:24px;padding:24px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,0.12);">
+        <img id="think-kid-img" src="assets/images/thinking_kid.webp" alt="طفل يفكر" style="width:180px;height:180px;object-fit:contain;" />
+        <div id="think-counter-box" style="font-size:48px;font-weight:bold;min-width:90px;text-align:center;">1</div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  }
+
+  const counterBox = document.getElementById('think-counter-box');
+  let currentSec = 1;
+  counterBox.textContent = String(currentSec);
+  overlay.style.display = 'flex';
+
+  clearInterval(thinkTimerInterval);
+  thinkTimerInterval = setInterval(() => {
+    currentSec++;
+    if (currentSec <= durationSeconds) {
+      counterBox.textContent = String(currentSec);
+    } else {
+      clearInterval(thinkTimerInterval);
+      overlay.style.display = 'none';
+      if (typeof onComplete === 'function') onComplete();
+    }
+  }, 1000);
+}
 // ==========================================
 // 🔍 كود المراقبة والتتبع (Console Debugging)
 // ==========================================
@@ -631,11 +702,11 @@ function checkAnswer(selectedId, clickedCard) {
     }
 
     // 🛑 التحقق من إغلاق نافذة اللعبة والعودة للواجهة الأساسية عند الوصول لخطأين
-    if (wrongAttempts >= 2) {
-      console.log("❌ تم ارتكاب خطأين! إغلاق نافذة اللعبة والعودة للواجهة الرئيسية.");
+      if (wrongAttempts >= 2) {
+      console.log("⏳ تم ارتكاب خطأين! تفعيل استراحة التفكير وتبديل السؤال.");
       setTimeout(() => {
-        closeGameWindowAndReturnHome();
-      }, 1000);
+        handleTwoWrongAttemptsPause(feedback, cards);
+      }, 800);
       return;
     }
 
