@@ -36,6 +36,7 @@ window.OWL_KNOWN_NAMES = [
    {id: 'hamza', name: 'حمزة', gender: 'boy' },
    {id: 'hassan', name: 'حسن', gender: 'boy' },
    {id: 'hussein', name: 'حسين', gender: 'boy' },
+   {id: 'hidar', name: 'حيدر', gender: 'boy' },
    {id: 'hashem', name: 'هاشم', gender: 'boy' },
    {id: 'hadi', name: 'هادي', gender: 'boy' },
    {id: 'khaled', name: 'خالد', gender: 'boy' },

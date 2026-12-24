@@ -137,13 +137,13 @@ const gameData = [
     pictureAudioPath: './assets/audio/letter_word/teen.mp3'
   },
   {
-    id: 'thum',
+    id: 'thoom',
     letter: 'ث',
     word: 'ثُومٌ',
-    imagePath: './assets/images/thum.webp',
-    audioPath: './assets/audio/words/thum.mp3',
+    imagePath: './assets/images/thoom.webp',
+    audioPath: './assets/audio/words/thoom.mp3',
     letterAudioPath: './assets/audio/letter_word/thaa_damma_1.mp3',
-    pictureAudioPath: './assets/audio/letter_word/thum.mp3'
+    pictureAudioPath: './assets/audio/letter_word/thoom.mp3'
   },
   {
     id: 'rumman',
